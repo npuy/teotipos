@@ -2,3 +2,11 @@ clases/
 ppts/
 .DS_Store
 .lia.cache
+
+# Rocq build artifacts
+*.vo
+*.vok
+*.vos
+*.glob
+.*.aux
+Makefile.conf

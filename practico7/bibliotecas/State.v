@@ -1,3 +1,5 @@
+(* Nicolas Pereira - 5.139.786-4 *)
+
 (*******************************************************************
  * Este archivo especifica el estado y los elementos relacionados.
  * LAS DEFINCIONES DADAS PUEDEN SER USADAS DIRECTAMENTE O CAMBIADAS. 
@@ -83,15 +85,30 @@ Section State.
                  then Some page
                  else mem addr'.
 
+  (* Ejercicio 7.1
+     Definir un tipo State que represente al estado del sistema, presentado en
+     la sección 3.2 de [GBCL11]. *)
+
   (* States *)
   Record State :=
     mk_State {
-        ...
+        active_os : os_ident;
+        aos_exec_mode : exec_mode;
+        aos_activity : os_activity;
+        oss : oss_map;
+        hypervisor : hypervisor_map;
+        memory : system_memory
       }.
 
-  
-  Definition va_mapped_to_ma (s : State) (va : vadd) (ma : madd) :=
-  ...
+  Definition va_mapped_to_ma (s : State) (va : vadd) (ma : madd) : Prop :=
+    exists (o : os) (pmap : padd ⇸ madd) (ma_pt : madd) (pg : page)
+           (va_to_ma : vadd ⇸ madd),
+      oss s (active_os s) = Some o /\
+      hypervisor s (active_os s) = Some pmap /\
+      pmap (curr_page o) = Some ma_pt /\
+      memory s ma_pt = Some pg /\
+      page_content pg = PT va_to_ma /\
+      va_to_ma va = Some ma.
 
   Definition trusted_os (ctxt : context) (s : State) : Prop :=
     ctxt_oss ctxt (active_os s) = true. 
